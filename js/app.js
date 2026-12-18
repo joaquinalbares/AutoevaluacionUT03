@@ -2,6 +2,8 @@
    Autoevaluación del examen UT03 · Pruebas de caja blanca
    Navegación: #/NRE/apartado  (apartado: a, b, c, d, e, f)
    Las respuestas se guardan en este navegador (localStorage).
+   Al pulsar «PROPONER CALIFICACIÓN» las respuestas de b) a e) quedan bloqueadas;
+   al pulsar «CONFIRMAR CALIFICACIÓN» queda bloqueada también la nota de e).
    ========================================================================== */
 import { h, codeView } from './dom.js';
 import { MODELOS, metricas } from './modelos.js';
@@ -46,11 +48,19 @@ function codigo(ej, numerado = true) {
   return codeView(numerado ? ej.codigo : sinNumeros(ej.codigo));
 }
 function svgEl(markup) { return h('div.graph-box', { html: markup }); }
-function input(valor, attrs, onInput) {
+const fmtCorto = (x) => (Math.round(x * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+let soloLectura = false; // true cuando el alumno ya ha propuesto la calificación
+function input(valor, attrs, onInput, bloquear = soloLectura) {
   const el = h('input', { type: 'text', ...attrs });
   el.value = valor ?? '';
+  el.disabled = bloquear;
   el.addEventListener('input', (e) => { onInput(e.target.value); guardar(); });
   return el;
+}
+function avisoBloqueo() {
+  return soloLectura
+    ? h('div.banner.locked', { role: 'status' }, '🔒 Ya has propuesto tu calificación: tus respuestas están bloqueadas y no se pueden cambiar.')
+    : null;
 }
 
 /* ---------- cabecera y menú ---------- */
@@ -85,6 +95,7 @@ function drawHome() {
       h('li', null, h('strong', null, 'b), c) y d): '), 'vuelve a calcular la complejidad ciclomática, los caminos independientes y los casos de prueba. Usa la numeración de nodos que aparece en el código.'),
       h('li', null, h('strong', null, 'e) Caminos imposibles: '), 'escribe el camino y la justificación. Este apartado lo puntúas tú.'),
       h('li', null, h('strong', null, 'f) Calificación: '), 'pulsa «PROPONER CALIFICACIÓN». Verás el grafo correcto, qué has hecho bien y la nota de b), c) y d). Después pon tu nota del apartado e) y obtendrás la calificación final.')),
+    h('p.banner.locked', null, '🔒 Solo tienes un intento: al pulsar «PROPONER CALIFICACIÓN» tus respuestas quedan bloqueadas. Al pulsar «CONFIRMAR CALIFICACIÓN» queda bloqueada también tu nota del apartado e).'),
     h('p.foot', null, 'Entornos de Desarrollo · 1.º DAW · IES Los Albares. RA3 – CE b). Las respuestas se guardan solo en este navegador.')));
 }
 
@@ -163,6 +174,7 @@ function drawE(nre) {
       const e = w.ej[k].e;
       const ta = h('textarea.just', { rows: 4, 'aria-label': `Justificación del camino imposible del ejercicio ${k + 1}` });
       ta.value = e.just;
+      ta.disabled = soloLectura;
       ta.addEventListener('input', () => { e.just = ta.value; guardar(); });
       return seccion(nre, k, h('div.duo', null, codigo(ej),
         h('div.form', null,
@@ -184,11 +196,15 @@ function drawF(nre) {
   const w = trabajo(nre);
   const al = ALUMNOS[nre];
   const box = h('div');
-  const boton = h('button.btn.primary.big', { type: 'button', onclick: () => { w.propuesto = true; guardar(); drawSidebar(nre, 'f'); pintar(); } }, 'PROPONER CALIFICACIÓN');
+  const boton = h('button.btn.primary.big', { type: 'button', onclick: () => {
+    if (!confirm('Después de proponer la calificación no podrás cambiar tus respuestas de b), c), d) ni e). ¿Quieres continuar?')) return;
+    w.propuesto = true; guardar(); soloLectura = true; drawSidebar(nre, 'f'); pintar();
+  } }, 'PROPONER CALIFICACIÓN');
 
   function pintar() {
     if (!w.propuesto) {
-      box.replaceChildren(h('p.hint', null, 'Cuando hayas terminado los apartados b), c), d) y e), pulsa el botón. Se calculará la nota de b), c) y d) comparando tus respuestas con el grafo correcto y con el código.'), boton);
+      box.replaceChildren(h('p.hint', null, 'Cuando hayas terminado los apartados b), c), d) y e), pulsa el botón. Se calculará la nota de b), c) y d) comparando tus respuestas con el grafo correcto y con el código.'),
+        h('p.banner.locked', null, '🔒 Solo hay un intento: después de pulsarlo, tus respuestas quedarán bloqueadas.'), boton);
       return;
     }
     const resumen = h('div.final');
@@ -197,6 +213,14 @@ function drawF(nre) {
       const x = w.ej[k];
       return { ej, k, a: al.ejercicios[k].notaA, b: calificarB(ej, x.b), c: calificarC(ej, x.c), d: calificarD(ej, x.d, x.c) };
     });
+
+    const np = al.notaProfesor;
+    const intervalo = h('p.intervalo', null, 'Según la corrección del profesor, tu calificación estaría entre ',
+      h('strong', null, fmtCorto(Math.max(0, np - 0.25))), ' y ', h('strong', null, fmtCorto(Math.min(10, np + 0.25))), '.');
+    const confirmar = h('button.btn.primary', { type: 'button', onclick: () => {
+      if (!confirm('Tu nota del apartado e) quedará fijada y ya no podrás cambiarla. ¿Confirmas tu calificación?')) return;
+      w.confirmado = true; guardar(); pintar();
+    } }, 'CONFIRMAR CALIFICACIÓN');
 
     function actualizarFinal() {
       let total = 0, pendiente = false, error = false;
@@ -209,16 +233,21 @@ function drawF(nre) {
         notasE[k].sub.textContent = fmt(sub) + ' / 5';
         notasE[k].inp.className = Number.isNaN(e) ? 'bad' : '';
       });
+      const lista = !error && !pendiente;
+      confirmar.disabled = !lista;
       resumen.replaceChildren(
-        h('span', null, 'Calificación final'),
-        h('b', null, error || pendiente ? '—' : fmt(total)),
-        h('small', null, error ? 'La nota de e) debe estar entre 0 y 0,5.' : pendiente ? 'Pon tu nota del apartado e) en los dos ejercicios.' : 'sobre 10'));
+        h('div.final-nota', null,
+          h('span', null, 'Calificación final'),
+          h('b', null, lista ? fmt(total) : '—'),
+          h('small', null, error ? 'La nota de e) debe estar entre 0 y 0,5.' : pendiente ? 'Pon tu nota del apartado e) en los dos ejercicios.' : 'sobre 10')),
+        intervalo,
+        w.confirmado ? h('p.confirmada', null, '🔒 Calificación confirmada.') : confirmar);
     }
 
     const bloques = res.map((r) => {
       const { ej, k } = r;
       const x = w.ej[k];
-      const inpE = input(x.eNota, { inputmode: 'decimal', placeholder: '0 – 0,5', 'aria-label': `Tu nota del apartado e) del ejercicio ${k + 1}` }, v => { x.eNota = v; actualizarFinal(); });
+      const inpE = input(x.eNota, { inputmode: 'decimal', placeholder: '0 – 0,5', 'aria-label': `Tu nota del apartado e) del ejercicio ${k + 1}` }, v => { x.eNota = v; actualizarFinal(); }, !!w.confirmado);
       const sub = h('b');
       notasE[k] = { inp: inpE, sub };
       const fila = (ap, puntos) => h('tr', null, h('td', null, ap.titulo), h('td.num', null, puntos == null ? '' : fmt(puntos)), h('td.num', null, fmt(ap.max)));
@@ -252,7 +281,7 @@ function drawF(nre) {
     });
 
     box.replaceChildren(
-      h('p.hint', null, 'Esta es la calificación propuesta. Si cambias algo en b), c) o d), vuelve aquí y se recalcula.'),
+      h('p.hint', null, w.confirmado ? 'Esta es tu calificación confirmada.' : 'Esta es la calificación propuesta. Tus respuestas ya están bloqueadas: solo falta que pongas tu nota del apartado e) y confirmes.'),
       ...bloques, resumen,
       h('div.actions', null, h('button.btn', { type: 'button', onclick: () => print() }, 'Imprimir o guardar en PDF')));
     actualizarFinal();
@@ -274,10 +303,12 @@ function route() {
   drawSidebar(nre, ap);
   if (!nre) { info.textContent = ''; drawHome(); document.title = 'Autoevaluación UT03'; return; }
   trabajo(nre); guardar();
+  soloLectura = !!datos[nre].propuesto;
   const apt = APARTADOS.find(a => a.id === ap);
   info.replaceChildren('NRE ', h('strong', null, nre), ` · ${MODELOS[ALUMNOS[nre].modelo].nombre}`);
   const vistas = { a: drawA, b: drawB, c: drawC, d: drawD, e: drawE, f: drawF };
-  main.replaceChildren(h('h1', null, apt.titulo), h('p.sub', null, `Examen UT03 · Pruebas de caja blanca · NRE ${nre}`), ...vistas[ap](nre));
+  main.replaceChildren(...[h('h1', null, apt.titulo), h('p.sub', null, `Examen UT03 · Pruebas de caja blanca · NRE ${nre}`),
+    'bcde'.includes(ap) ? avisoBloqueo() : null, ...vistas[ap](nre)].filter(Boolean));
   document.title = `${apt.tab} · ${nre} · Autoevaluación UT03`;
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);

@@ -1,8 +1,10 @@
 /* Generado a partir de la transcripción validada de los grafos (no editar a mano).
-   notaA y comentarioA: apartado a) según la corrección del profesor. */
+   notaA y comentarioA: apartado a) según la corrección del profesor.
+   notaProfesor: calificación total de la corrección del profesor. */
 export const ALUMNOS = {
  "4360021": {
   "modelo": "B",
+  "notaProfesor": 7.2,
   "ejercicios": [
    {
     "notaA": 1.0,
@@ -18,6 +20,7 @@ export const ALUMNOS = {
  },
  "14685796": {
   "modelo": "C",
+  "notaProfesor": 7.8,
   "ejercicios": [
    {
     "notaA": 1.5,
@@ -33,6 +36,7 @@ export const ALUMNOS = {
  },
  "14688206": {
   "modelo": "C",
+  "notaProfesor": 1.8,
   "ejercicios": [
    {
     "notaA": 0.25,
@@ -48,6 +52,7 @@ export const ALUMNOS = {
  },
  "14690527": {
   "modelo": "C",
+  "notaProfesor": 4.2,
   "ejercicios": [
    {
     "notaA": 1.0,
@@ -63,6 +68,7 @@ export const ALUMNOS = {
  },
  "1911644": {
   "modelo": "C",
+  "notaProfesor": 4.8,
   "ejercicios": [
    {
     "notaA": 1.2,
@@ -78,6 +84,7 @@ export const ALUMNOS = {
  },
  "2038497": {
   "modelo": "C",
+  "notaProfesor": 2.9,
   "ejercicios": [
    {
     "notaA": 0.8,
@@ -93,6 +100,7 @@ export const ALUMNOS = {
  },
  "2878117": {
   "modelo": "C",
+  "notaProfesor": 2.4,
   "ejercicios": [
    {
     "notaA": 0.3,
@@ -108,6 +116,7 @@ export const ALUMNOS = {
  },
  "4071223": {
   "modelo": "C",
+  "notaProfesor": 4.5,
   "ejercicios": [
    {
     "notaA": 0.9,
@@ -123,6 +132,7 @@ export const ALUMNOS = {
  },
  "4165713": {
   "modelo": "C",
+  "notaProfesor": 2.1,
   "ejercicios": [
    {
     "notaA": 0.3,
@@ -138,6 +148,7 @@ export const ALUMNOS = {
  },
  "4337026": {
   "modelo": "C",
+  "notaProfesor": 5.2,
   "ejercicios": [
    {
     "notaA": 0.8,
@@ -153,6 +164,7 @@ export const ALUMNOS = {
  },
  "4338901": {
   "modelo": "C",
+  "notaProfesor": 1.6,
   "ejercicios": [
    {
     "notaA": 0.15,
@@ -168,6 +180,7 @@ export const ALUMNOS = {
  },
  "4338908": {
   "modelo": "C",
+  "notaProfesor": 6.0,
   "ejercicios": [
    {
     "notaA": 1.25,
@@ -183,6 +196,7 @@ export const ALUMNOS = {
  },
  "4338910": {
   "modelo": "C",
+  "notaProfesor": 8.1,
   "ejercicios": [
    {
     "notaA": 1.5,
@@ -198,6 +212,7 @@ export const ALUMNOS = {
  },
  "4344323": {
   "modelo": "C",
+  "notaProfesor": 5.0,
   "ejercicios": [
    {
     "notaA": 1.1,

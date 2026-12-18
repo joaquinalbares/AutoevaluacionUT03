@@ -18,6 +18,13 @@ A_NOTA = {
  "4338910": [(1.5,"Grafo correcto (versión del folio)."),(1.5,"Grafo correcto.")],
  "4344323": [(1.1,"El && y el nodo final están bien, pero no hay vuelta al while y al nodo 6 le falta la rama F."),(1.25,"Correcto salvo que el return del error (3) no llega al nodo final.")],
 }
+# Calificación de la corrección del profesor (propuesta-calificacion-ut03.md).
+# La web muestra un intervalo de ±0,25 alrededor de este valor.
+NOTA_PROFESOR = {
+ "4338910": 8.1, "14685796": 7.8, "4360021": 7.2, "4338908": 6.0, "4337026": 5.2,
+ "4344323": 5.0, "1911644": 4.8, "4071223": 4.5, "14690527": 4.2, "2038497": 2.9,
+ "2878117": 2.4, "4165713": 2.1, "14688206": 1.8, "4338901": 1.6,
+}
 CORRECTOS = {
  "B1": [[1,3,'V'],[1,2,'F'],[2,3,'V'],[2,4,'F'],[3,13],[4,5,'V'],[4,6,'F'],[5,10],[6,7,'V'],[6,9,'F'],[7,8,'V'],[7,9,'F'],[8,10],[9,10],[10,11,'V'],[10,12,'F'],[11,12],[12,13]],
  "B2": [[1,2],[2,3,'V'],[2,6,'F'],[3,4,'V'],[3,5,'F'],[4,5],[5,2],[6,8,'V'],[6,7,'F'],[7,8,'V'],[7,9,'F'],[8,9],[9,10,'V'],[9,11,'F'],[10,11]],
@@ -49,14 +56,14 @@ def svg(edges, preds=False):
     return re.sub(r'\n\s*', '', s)
 alumnos = {}
 for nre, a in d.items():
-    alumnos[nre] = {"modelo": a["modelo"], "ejercicios": []}
+    alumnos[nre] = {"modelo": a["modelo"], "notaProfesor": NOTA_PROFESOR[nre], "ejercicios": []}
     for k, ej in enumerate(('ej1', 'ej2')):
         nota, com = A_NOTA[nre][k]
         alumnos[nre]["ejercicios"].append({"notaA": nota, "comentarioA": com, "svg": svg(a[ej]["edges"])})
 correctos = {k: svg(v, preds=True) for k, v in CORRECTOS.items()}
 with open('data/alumnos.js', 'w') as f:
     f.write('/* Generado a partir de la transcripción validada de los grafos (no editar a mano).\n'
-            '   notaA y comentarioA: apartado a) según la corrección del profesor. */\n')
+            '   notaA y comentarioA: apartado a) según la corrección del profesor.\n   notaProfesor: calificación total de la corrección del profesor. */\n')
     f.write('export const ALUMNOS = ' + json.dumps(alumnos, ensure_ascii=False, indent=1) + ';\n')
     f.write('export const GRAFOS_CORRECTOS = ' + json.dumps(correctos, ensure_ascii=False, indent=1) + ';\n')
 print('ok', len(alumnos))

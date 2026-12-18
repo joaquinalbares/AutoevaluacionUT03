@@ -320,3 +320,13 @@ details.ref > p { margin: .3rem 0 .3rem 1rem; }
   details.ref { break-inside: avoid; }
 }
 .tree li.pass .msg { color: var(--ink-2); }
+.banner.locked { background: var(--pred-bg); border: 1px solid var(--pred); color: var(--ink); border-radius: var(--radius); padding: .6rem .9rem; margin: .8rem 0 1rem; max-width: 75ch; }
+input:disabled, textarea:disabled { background: #eef2f1 !important; color: var(--ink) !important; opacity: 1; cursor: not-allowed; -webkit-text-fill-color: var(--ink); }
+.final { flex-direction: column; align-items: stretch; gap: .6rem; }
+.final-nota { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.final .intervalo { margin: 0; color: #e6eef1; }
+.final .intervalo strong { color: #fff; }
+.final .btn { align-self: flex-start; }
+.final .btn:disabled { opacity: .5; cursor: not-allowed; }
+.final .confirmada { margin: 0; font-weight: 700; }
+.final .btn.primary { background: var(--pred); border-color: var(--pred); color: var(--ink); }
